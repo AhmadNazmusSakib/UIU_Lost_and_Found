@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UIU Lost and Found</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<!-- ==================== NAVBAR ==================== -->
+<nav class="navbar navbar-dark navbar-custom">
+    <div class="container">
+        <a class="navbar-brand fw-bold fs-5 d-flex align-items-center" href="/">
+            <img th:src="@{/images/uiu.png}" alt="UIU Logo" class="me-2 rounded bg-white p-1" style="height: 30px; width: auto; object-fit: contain;">
+            UIU Lost and Found
+        </a>
+        <div class="d-flex align-items-center gap-3">
+            <!-- If logged in as user -->
+            <span th:if="${session.isUser}" class="badge bg-light text-dark fw-semibold d-none d-sm-inline-block">
+                <i class="bi bi-person-fill me-1 text-primary"></i>Hello, <span th:text="${session.name}">User</span>
+            </span>
+            <a th:if="${session.isUser}" href="/dashboard" class="btn btn-outline-light btn-sm ms-2">Dashboard</a>
+            <a th:if="${session.isUser}" href="/logout" class="btn btn-outline-light btn-sm ms-2">Logout</a>
+
+            <div class="d-flex gap-2 text-nowrap">
+                <!-- Report Item (Visible to everyone) -->
+                <a href="/add" class="btn btn-light btn-sm fw-semibold">
+                    <i class="bi bi-plus-circle me-1"></i>Report Item
+                </a>
+
+                <!-- If Guest -->
+                <th:block th:if="${session.isAdmin == null && session.isUser == null}">
+                    <a href="/login" class="btn btn-outline-light btn-sm">
+                        <i class="bi bi-box-arrow-in-right me-1"></i>Login
+                    </a>
+                    <a href="/register" class="btn btn-outline-light btn-sm border-0">
+                        <i class="bi bi-person-plus-fill me-1"></i>Register
+                    </a>
+                </th:block>
+
+                <!-- If User -->
+                <th:block th:if="${session.isUser}">
+                    <a href="/dashboard" class="btn btn-warning btn-sm fw-semibold">
+                        <i class="bi bi-speedometer2 me-1"></i>Dashboard
+                    </a>
+
+                </th:block>
+
+                <!-- If Admin -->
+                <th:block th:if="${session.isAdmin}">
+                    <a href="/admin" class="btn btn-warning btn-sm fw-semibold">
+                        <i class="bi bi-shield-fill me-1"></i>Admin Panel
+                    </a>
+                    <a href="/logout" class="btn btn-danger btn-sm fw-semibold">
+                        <i class="bi bi-box-arrow-right me-1"></i>Logout
+                    </a>
+                </th:block>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- ==================== MAIN CONTENT ==================== -->
+<div class="container mt-4">
+
+    <div class="page-header mb-4">
+        <h1 class="fw-bold mb-1">
+            <i class="bi bi-clipboard-check me-2 text-primary"></i>Item Board
+        </h1>
+        <p class="text-muted mb-0">Browse all approved lost and found items on campus.</p>
+    </div>
+
+    <!-- Flash Messages -->
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show d-flex align-items-center" role="alert">
+        <i class="bi bi-check-circle-fill me-2 fs-5"></i>
+        <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${deleteMessage}" class="alert alert-warning alert-dismissible fade show d-flex align-items-center" role="alert">
+        <i class="bi bi-trash-fill me-2 fs-5"></i>
+        <span th:text="${deleteMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- Info banner about admin approval -->
+    <div class="alert alert-info d-flex align-items-center py-2 mb-4 border-0 info-banner" role="alert">
+        <i class="bi bi-info-circle-fill me-2"></i>
+        <span class="small">Items submitted through the form require <strong>Admin approval</strong> before appearing here.
+            Are you an admin? <a href="/admin-login" class="alert-link">Login here</a>.</span>
+    </div>
+
+    <!-- ===== STATS CARDS ===== -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card stat-card stat-total h-100">
+                <div class="card-body d-flex align-items-center">
+                    <div class="stat-icon-box bg-primary-subtle text-primary me-3">
+                        <i class="bi bi-collection fs-4"></i>
+                    </div>
+                    <div>
+                        <div class="stat-number" th:text="${totalCount}">0</div>
+                        <div class="text-muted small fw-medium">Approved Items</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card stat-card stat-lost h-100">
+                <div class="card-body d-flex align-items-center">
+                    <div class="stat-icon-box bg-danger-subtle text-danger me-3">
+                        <i class="bi bi-question-circle fs-4"></i>
+                    </div>
+                    <div>
+                        <div class="stat-number text-danger" th:text="${lostCount}">0</div>
+                        <div class="text-muted small fw-medium">Lost Items</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card stat-card stat-found h-100">
+                <div class="card-body d-flex align-items-center">
+                    <div class="stat-icon-box bg-success-subtle text-success me-3">
+                        <i class="bi bi-check-circle fs-4"></i>
+                    </div>
+                    <div>
+                        <div class="stat-number text-success" th:text="${foundCount}">0</div>
+                        <div class="text-muted small fw-medium">Found Items</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Buttons -->
+    <div class="d-flex align-items-center gap-2 mb-3 flex-wrap">
+    <span class="text-muted fw-medium me-1"><i class="bi bi-funnel me-1"></i>Filter:</span>
+    <a th:href="@{/}" th:classappend="${currentFilter == ''} ? 'active'" class="btn btn-outline-secondary btn-sm filter-btn"><i class="bi bi-grid me-1"></i>All</a>
+    <a th:href="@{/?filter=LOST}" th:classappend="${currentFilter == 'LOST'} ? 'active'" class="btn btn-outline-danger btn-sm filter-btn"><i class="bi bi-question-circle me-1"></i>Lost</a>
+    <a th:href="@{/?filter=FOUND}" th:classappend="${currentFilter == 'FOUND'} ? 'active'" class="btn btn-outline-success btn-sm filter-btn"><i class="bi bi-check-circle me-1"></i>Found</a>
+</div>
+<form th:action="@{/}" method="get" class="d-flex mb-3">
+    <input type="hidden" name="filter" th:value="${currentFilter}" />
+    <input class="form-control me-2" type="text" name="search" th:value="${search}" placeholder="Search items..." />
+    <button class="btn btn-primary" type="submit">Search</button>
+</form>
+
+    <!-- ===== ITEMS TABLE ===== -->
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <div th:if="${not #lists.isEmpty(items)}">
+                <table class="table table-hover mb-0 items-table">
+                    <thead class="table-dark">
+                        <tr>
+                            <th style="width:5%">#</th>
+                            <th style="width:20%"><i class="bi bi-tag me-1"></i>Title</th>
+                            <th style="width:30%"><i class="bi bi-card-text me-1"></i>Description</th>
+                            <th style="width:10%"><i class="bi bi-circle-half me-1"></i>Status</th>
+                            <th style="width:18%"><i class="bi bi-geo-alt me-1"></i>Location</th>
+                            <th style="width:12%"><i class="bi bi-envelope me-1"></i>Contact</th>
+                            <th style="width:15%"><i class="bi bi-calendar3 me-1"></i>Date Reported</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="item, iterStat : ${items}">
+                            <td class="text-muted small align-middle" th:text="${iterStat.count}">1</td>
+                            <td class="fw-semibold align-middle" th:text="${item.title}">Title</td>
+                            <td class="text-muted small align-middle description-cell" th:text="${item.description}">Description</td>
+                            <td class="align-middle">
+                                <span class="badge status-badge"
+                                      th:classappend="${item.status == 'LOST'} ? 'badge-lost' : 'badge-found'"
+                                      th:text="${item.status}">STATUS</span>
+                            </td>
+                            <td class="small align-middle">
+                                <i class="bi bi-geo-alt-fill text-secondary me-1"></i>
+                                <span th:text="${item.location}">Location</span>
+                            </td>
+                            <td class="align-middle">
+                                <span th:if="${item.contactEmail}" th:text="${item.contactEmail}"></span>
+                                <span th:if="${item.contactPhone}" th:text="' / ' + ${item.contactPhone}"></span>
+                            </td>
+                            <td class="text-muted small align-middle" th:text="${item.formattedDate}">Date</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Empty state -->
+            <div th:if="${#lists.isEmpty(items)}" class="empty-state text-center py-5">
+                <i class="bi bi-inbox display-1 text-muted"></i>
+                <h5 class="mt-3 text-muted">No approved items yet</h5>
+                <p class="text-muted small">
+                    <a href="/add">Submit a report</a> — it will appear here after admin approval.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <footer class="text-center text-muted small mt-4 mb-3">
+        UIU Lost and Found &copy; 2024 &mdash; Built with Spring Boot &amp; Thymeleaf
+    </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

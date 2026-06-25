@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Registration | UIU Lost and Found</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="login-body">
+
+<div class="container d-flex align-items-center justify-content-center" style="min-height:100vh; padding: 2rem 0;">
+    <div class="col-md-5 col-lg-4">
+
+        <!-- Logo / Header -->
+        <div class="text-center mb-4">
+            <div class="mb-3">
+                <img th:src="@{/images/uiu.png}" alt="UIU Logo" class="rounded shadow-sm bg-white p-2" style="height: 70px; width: auto; object-fit: contain;">
+            </div>
+            <h1 class="fw-bold fs-4 text-white">Create Account</h1>
+            <p class="text-white-50 small">UIU Lost and Found — User Portal</p>
+        </div>
+
+        <!-- Error messages -->
+        <div th:if="${errorMsg}" class="alert alert-danger d-flex align-items-center py-2 mb-3" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <span th:text="${errorMsg}"></span>
+        </div>
+
+        <!-- Register Card -->
+        <div class="card border-0 shadow login-card">
+            <div class="card-body p-4">
+                <form th:action="@{/register}" th:object="${user}" method="post">
+
+                    <!-- Name -->
+                    <div class="mb-3">
+                        <label for="name" class="form-label fw-semibold small">
+                            <i class="bi bi-card-text me-1 text-primary"></i>Full Name
+                        </label>
+                        <input type="text" id="name" th:field="*{name}"
+                               class="form-control" placeholder="Enter your full name"
+                               required autofocus>
+                    </div>
+
+                    <!-- Username -->
+                    <div class="mb-3">
+                        <label for="username" class="form-label fw-semibold small">
+                            <i class="bi bi-person me-1 text-primary"></i>Username
+                        </label>
+                        <input type="text" id="username" th:field="*{username}"
+                               class="form-control" placeholder="Choose a username"
+                               autocomplete="username" required>
+                    </div>
+
+                    <!-- Password -->
+                    <div class="mb-4">
+                        <label for="password" class="form-label fw-semibold small">
+                            <i class="bi bi-lock me-1 text-primary"></i>Password
+                        </label>
+                        <input type="password" id="password" th:field="*{password}"
+                               class="form-control" placeholder="Choose a password"
+                               autocomplete="new-password" required>
+                    </div>
+
+                    <!-- Submit -->
+                    <button type="submit" class="btn btn-primary w-100 fw-semibold">
+                        <i class="bi bi-person-plus me-2"></i>Register Now
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Back to login -->
+        <div class="text-center mt-3">
+            <a href="/login" class="text-white-50 small text-decoration-none hover-white">
+                Already have an account? <span class="text-white fw-semibold">Login here</span>
+            </a>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
